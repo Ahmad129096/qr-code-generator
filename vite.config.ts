@@ -13,9 +13,12 @@ import { writeStaticPages } from './scripts/static-pages.ts'
  * robots.txt and the PWA icons / Open Graph image.
  *
  * The public site URL comes from VITE_SITE_URL — it is needed for canonical
- * links, Open Graph URLs and the sitemap. Without it the SEO files are skipped
- * (with a warning) rather than pointing at a wrong domain.
+ * links, Open Graph URLs and the sitemap. When it is not set, the production
+ * domain is used so a deploy never ships without its sitemap, robots.txt and
+ * per-page HTML (previously these were silently skipped).
  */
+const DEFAULT_SITE_URL = 'https://qrgenerator.ahmad-hassan.dev'
+
 function staticSite(env: Record<string, string>): Plugin {
   let outDir = 'dist'
   let base = '/'
@@ -27,8 +30,8 @@ function staticSite(env: Record<string, string>): Plugin {
       base = config.base
     },
     closeBundle() {
-      const siteUrl = (env['VITE_SITE_URL'] ?? '').trim()
-      const link = siteUrl || 'https://github.com/Ahmad129096/qr-code-generator'
+      const siteUrl = (env['VITE_SITE_URL'] ?? '').trim() || DEFAULT_SITE_URL
+      const link = siteUrl
 
       const iconsDir = join(outDir, 'icons')
       mkdirSync(iconsDir, { recursive: true })
@@ -36,14 +39,6 @@ function staticSite(env: Record<string, string>): Plugin {
       writeFileSync(join(iconsDir, 'icon-512.png'), buildIcon(512, link))
       writeFileSync(join(iconsDir, 'icon-maskable-512.png'), buildIcon(512, link, true))
       writeFileSync(join(outDir, 'og-image.png'), buildOgImage(link))
-
-      if (!siteUrl) {
-        console.warn(
-          '[static-site] VITE_SITE_URL is not set — skipping sitemap.xml, robots.txt ' +
-            'and the static per-page HTML. Set it to your public URL before deploying.',
-        )
-        return
-      }
 
       const written = writeStaticPages({ outDir, siteUrl, base })
       console.log(

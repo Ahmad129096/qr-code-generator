@@ -179,18 +179,14 @@ export function renderSitemap(
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.sitemaps.org/schemas/sitemap/0.9 http://www.sitemaps.org/schemas/sitemap/0.9/sitemap.xsd">\n${urls}\n</urlset>\n`
 }
 
-/** The robots.txt file. */
+/**
+ * The robots.txt file. Lists only this site's own sitemap: the vercel.app
+ * host 308-redirects to the custom domain, so listing it too only points
+ * crawlers at a redirect.
+ */
 export function renderRobots(siteUrl: string, base = '/'): string {
   const root = siteRoot(siteUrl, base)
-  const lines = ['User-agent: *', 'Allow: /', '']
-  lines.push(`Sitemap: ${root}/sitemap.xml`)
-  if (!root.includes('qrgenerator.ahmad-hassan.dev')) {
-    lines.push('Sitemap: https://qrgenerator.ahmad-hassan.dev/sitemap.xml')
-  }
-  if (!root.includes('qr-code-generator-pi-peach')) {
-    lines.push('Sitemap: https://qr-code-generator-pi-peach.vercel.app/sitemap.xml')
-  }
-  return `${lines.join('\n')}\n`
+  return ['User-agent: *', 'Allow: /', '', `Sitemap: ${root}/sitemap.xml`, ''].join('\n')
 }
 
 export interface WriteOptions {
